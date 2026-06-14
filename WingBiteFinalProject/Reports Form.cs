@@ -13,7 +13,7 @@ namespace WingBiteFinalProject
 {
     public partial class Reports_Form : Form
     {
-        string connString = "Server=YJAIXX_COLIE\\SQLEXPRESS;Database=WingBiteDB;Trusted_Connection=True;Encrypt=false";
+        string connString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
         private string currentReportType = "";
 
         public Reports_Form()
@@ -21,58 +21,52 @@ namespace WingBiteFinalProject
             InitializeComponent();
         }
 
-        // ====================================================================================
-        // MGA BUTTONS SA TAAS: Dito agad maglo-load ang data sa tuwing kini-click sila
-        // ====================================================================================
         private void btnDaily_Click(object sender, EventArgs e)
         {
             currentReportType = "Daily";
             lblReportTitleResult.Text = "Daily Summary";
-            ExecuteReportQuery(); // [BAGO] Agad na kukunin ang data mula sa SSMS
+            ExecuteReportQuery();
+            OpenReportDetails("Daily Summary");
         }
 
         private void btnWeekly_Click(object sender, EventArgs e)
         {
             currentReportType = "Weekly";
             lblReportTitleResult.Text = "Weekly Summary";
-            ExecuteReportQuery(); // [BAGO] Agad na kukunin ang data mula sa SSMS
+            ExecuteReportQuery();
+            OpenReportDetails("Weekly Summary");
         }
 
         private void btnMonthly_Click(object sender, EventArgs e)
         {
             currentReportType = "Monthly";
             lblReportTitleResult.Text = "Monthly Summary";
-            ExecuteReportQuery(); // [BAGO] Agad na kukunin ang data mula sa SSMS
+            ExecuteReportQuery();
+            OpenReportDetails("Monthly Summary");
         }
 
         private void btnTransactionHistory_Click(object sender, EventArgs e)
         {
             currentReportType = "Transaction";
             lblReportTitleResult.Text = "Transaction History";
-            ExecuteReportQuery(); // [BAGO] Agad na kukunin ang data mula sa SSMS
+            ExecuteReportQuery();
+            OpenReportDetails("Transaction History");
         }
 
         private void btnTopSelling_Click(object sender, EventArgs e)
         {
             currentReportType = "TopSelling";
             lblReportTitleResult.Text = "Top Selling Products";
-            ExecuteReportQuery(); // [BAGO] Agad na kukunin ang data mula sa SSMS
+            ExecuteReportQuery();
+            OpenReportDetails("Top Selling Products");
         }
 
-        // ====================================================================================
-        // [BAGO] HELPER METHOD PARA SA PAG-LOAD NG DATA
-        // Inihiwalay natin ang query processing para pwedeng tawagin ng kahit anong button sa taas
-        // ====================================================================================
         private void ExecuteReportQuery()
         {
             DateTime from = dateTimeFrom.Value.Date;
             DateTime to = dateTimeTo.Value.Date.AddDays(1).AddSeconds(-1);
 
-            if (from > to)
-            {
-                MessageBox.Show("Date From cannot be later than Date To.", "Invalid Date Range", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            if (from > to) return;
 
             string query = "";
 
@@ -125,11 +119,14 @@ namespace WingBiteFinalProject
                               SUM(s.quantity) AS TotalQuantitySold,
                               SUM(s.totalPrice) AS TotalRevenue
                               FROM salesTBL s
-                              JOIN ProductTBL p ON s.prod_ID = p.productID
+                              JOIN productsTBL p ON s.prod_ID = p.productID
                               WHERE s.SaleDate BETWEEN @from AND @to
                               GROUP BY p.productName
                               ORDER BY TotalQuantitySold DESC";
                     break;
+
+                default:
+                    return;
             }
 
             try
@@ -154,22 +151,17 @@ namespace WingBiteFinalProject
             }
         }
 
-        // ====================================================================================
-        // VIEW BUTTON: Gagamitin na lamang para lumipat sa susunod na form (Details Window)
-        // ====================================================================================
-        private void btnView_Click(object sender, EventArgs e)
+        private void OpenReportDetails(string reportTitle)
         {
-            if (currentReportType == "")
+            DateTime from = dateTimeFrom.Value.Date;
+            DateTime to = dateTimeTo.Value.Date.AddDays(1).AddSeconds(-1);
+
+            if (from > to)
             {
-                MessageBox.Show("Please select a report type first.", "No Report Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Date From cannot be later than Date To.", "Invalid Date Range", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            DateTime from = dateTimeFrom.Value.Date;
-            DateTime to = dateTimeTo.Value.Date.AddDays(1).AddSeconds(-1);
-            string reportTitle = lblReportTitleResult.Text;
-
-            // Bubuksan ang bagong window at itatago ang kasalukuyang screen gaya ng orihinal mong nais [3]
             Sales_Report_Details details = new Sales_Report_Details(this, reportTitle, from, to);
             details.Show();
             this.Hide();
@@ -197,7 +189,6 @@ namespace WingBiteFinalProject
 
         private void dgvReportData_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-
         }
     }
 }

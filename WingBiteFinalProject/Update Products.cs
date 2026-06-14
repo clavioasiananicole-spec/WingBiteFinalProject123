@@ -6,7 +6,7 @@ namespace WingBiteFinalProject
 {
     public partial class Edit_Product_Search : Form
     {
-        string connString = "Server=YJAIXX_COLIE\\SQLEXPRESS;Database=WingBiteDB;Trusted_Connection=True;Encrypt=false";
+        string connString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
         private Menu_or_Product_Module _mainForm;
         public Edit_Product_Search(Menu_or_Product_Module mainForm)
         {

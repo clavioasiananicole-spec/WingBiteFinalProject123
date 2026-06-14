@@ -39,8 +39,7 @@ namespace WingBiteFinalProject
                 MessageBox.Show("Please enter both Username and Password.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            string connString = "Server=YJAIXX_COLIE\\SQLEXPRESS;Database=WingBiteDB;Trusted_Connection=True;Encrypt=false";
-
+            string connString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
             string query = @"SELECT userID, Fullname, Role FROM UserTBL 
                              WHERE username = @User 
                              AND password COLLATE Latin1_General_BIN = @Pass 

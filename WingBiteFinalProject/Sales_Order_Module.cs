@@ -13,8 +13,7 @@ namespace WingBiteFinalProject
 {
     public partial class Sales_Order_Module : Form
     {
-        private string connString = @"Data Source=YJAIXX_COLIE\SQLEXPRESS;Initial Catalog=WingBiteDB;Integrated Security=True";
-
+        string connString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
         public Sales_Order_Module()
         {
             InitializeComponent();

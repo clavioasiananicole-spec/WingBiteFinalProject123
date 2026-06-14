@@ -13,7 +13,7 @@ namespace WingBiteFinalProject
 {
     public partial class Inventory_Add_Product : Form
     {
-        private string connectionString = "Data Source=YJAIXX_COLIE\\SQLEXPRESS;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
+        string connectionString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
         public Inventory_Add_Product()
         {
             InitializeComponent();

@@ -7,7 +7,7 @@ namespace WingBiteFinalProject
     // Tiyakin na ang class name ay tugma sa Form partial class architecture mo (Transaction_Record)
     public partial class Transaction_Record : Form
     {
-        private readonly string connString = "Server=YJAIXX_COLIE\\SQLEXPRESS;Database=WingBiteDB;Trusted_Connection=True;Encrypt=false";
+        string connString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
         private readonly string orderNumber;
         private readonly string orderType;
         private readonly decimal totalAmount;

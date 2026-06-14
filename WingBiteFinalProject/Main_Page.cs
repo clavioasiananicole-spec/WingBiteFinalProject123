@@ -18,8 +18,7 @@ namespace WingBiteFinalProject
         {
             InitializeComponent();
         }
-        string connString = "Server=YJAIXX_COLIE\\SQLEXPRESS;Database=WingBiteDB;Trusted_Connection=True;Encrypt=false";
-
+        string connString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
         private void btnSales_Click(object sender, EventArgs e)
         {
             Sales_Order_Module salesOrder = new Sales_Order_Module();

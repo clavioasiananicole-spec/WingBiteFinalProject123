@@ -18,8 +18,7 @@ namespace WingBiteFinalProject
         private string orderType;
         private int currentOrderID;
         private const double DiscountRate = 0.15;
-        private string connString = "Server=YJAIXX_COLIE\\SQLEXPRESS;Database=WingBiteDB;Trusted_Connection=True;Encrypt=false";
-
+        string connString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
         public PaymentForm(double subtotal, string typeOfOrder, int orderID)
         {
             InitializeComponent();

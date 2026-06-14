@@ -1,6 +1,6 @@
 ﻿namespace WingBiteFinalProject
 {
-    partial class Inventory_archive
+    partial class products_archive
     {
         /// <summary>
         /// Required designer variable.
@@ -64,7 +64,6 @@
             this.btnSubmit.TabIndex = 75;
             this.btnSubmit.Text = "SUBMIT";
             this.btnSubmit.UseVisualStyleBackColor = false;
-            this.btnSubmit.Click += new System.EventHandler(this.btnSubmit_Click);
             // 
             // btnBack
             // 
@@ -191,7 +190,6 @@
             this.btnCancel.TabIndex = 11;
             this.btnCancel.Text = "Cancel";
             this.btnCancel.UseVisualStyleBackColor = false;
-            this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
             // 
             // label1
             // 
@@ -215,7 +213,6 @@
             this.btndisplay1.TabIndex = 10;
             this.btndisplay1.Text = "Display";
             this.btndisplay1.UseVisualStyleBackColor = false;
-            this.btndisplay1.Click += new System.EventHandler(this.btndisplay1_Click);
             // 
             // label3
             // 

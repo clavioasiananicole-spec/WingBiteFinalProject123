@@ -12,7 +12,7 @@ namespace WingBiteFinalProject
             InitializeComponent();
         }
 
-        string connString = "Server=YJAIXX_COLIE\\SQLEXPRESS;Database=WingBiteDB;Trusted_Connection=True;Encrypt=false";
+        string connString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
 
         private void Show_Low_Stock_report_Load(object sender, EventArgs e)
         {

@@ -13,7 +13,7 @@ namespace WingBiteFinalProject
 {
     public partial class Order_status_or_order_dispatch : Form
     {
-        string connString = "Server=YJAIXX_COLIE\\SQLEXPRESS;Database=WingBiteDB;Trusted_Connection=True;Encrypt=false";
+        string connString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
         private int _orderID;
 
         public Order_status_or_order_dispatch(int orderID)

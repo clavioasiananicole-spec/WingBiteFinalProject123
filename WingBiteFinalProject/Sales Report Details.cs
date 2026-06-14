@@ -15,7 +15,7 @@ namespace WingBiteFinalProject
     public partial class Sales_Report_Details : Form
     {
 
-        string connString = "Server=YJAIXX_COLIE\\SQLEXPRESS;Database=WingBiteDB;Trusted_Connection=True;Encrypt=false";
+        string connString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
         private readonly Form _previousForm;
         private string _reportType;
         private DateTime _from;

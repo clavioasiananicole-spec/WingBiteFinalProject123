@@ -17,8 +17,7 @@ namespace WingBiteFinalProject
         {
             InitializeComponent();
         }
-        private string connString = "Server=YJAIXX_COLIE\\SQLEXPRESS;Database=WingBiteDB;Trusted_Connection=True;Encrypt=false";
-
+        string connString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
         public void UserManagementForm()
         {
             InitializeComponent();

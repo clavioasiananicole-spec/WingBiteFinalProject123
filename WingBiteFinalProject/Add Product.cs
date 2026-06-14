@@ -20,35 +20,8 @@ namespace WingBiteFinalProject
             InitializeComponent();
         }
 
-        string connString = "Server=YJAIXX_COLIE\\SQLEXPRESS;Database=WingBiteDB;Trusted_Connection=True;Encrypt=false";
+        string connString = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=WingBiteDB;Integrated Security=True;Encrypt=false";
         private Menu_or_Product_Module _mainForm;
-
-        // Constructor para tanggapin ang Main Form reference
-        public Add_Product(Menu_or_Product_Module mainForm)
-        {
-            InitializeComponent();
-            _mainForm = mainForm;
-        }
-
-        private bool DoesInventoryIDExist(int id)
-        {
-            string checkQuery = "SELECT COUNT(1) FROM inventoryTBL WHERE inventoryID = @ID";
-            using (SqlConnection conn = new SqlConnection(connString))
-            {
-                try
-                {
-                    conn.Open();
-                    SqlCommand cmd = new SqlCommand(checkQuery, conn);
-                    cmd.Parameters.AddWithValue("@ID", id);
-                    int count = Convert.ToInt32(cmd.ExecuteScalar());
-                    return count > 0;
-                }
-                catch
-                {
-                    return false;
-                }
-            }
-        }
 
         private void btnBack_Click(object sender, EventArgs e)
         {
@@ -59,29 +32,21 @@ namespace WingBiteFinalProject
 
         private void Add_Product_Load(object sender, EventArgs e)
         {
+            LoadCategories();
         }
 
         private void btnSubmit_Click_1(object sender, EventArgs e)
         {
-            // Validation para sa mga walang laman na controls
-            if (string.IsNullOrEmpty(txtProductName.Text.Trim()) || cmbCategory.SelectedItem == null ||
-                string.IsNullOrEmpty(txtUnit.Text.Trim()) || string.IsNullOrEmpty(txtPrice.Text.Trim()) ||
-                string.IsNullOrEmpty(txtInventoryID.Text.Trim()))
+            if (string.IsNullOrEmpty(txtProductName.Text.Trim()) || cmbCategory.SelectedItem == null || string.IsNullOrEmpty(txtUnit.Text.Trim()) || string.IsNullOrEmpty(txtPrice.Text.Trim()))
             {
                 MessageBox.Show("Please fill out all fields.");
-                ClearAllFields();
                 return;
             }
 
-            if (!int.TryParse(txtInventoryID.Text.Trim(), out int inventoryID))
-            {
-                MessageBox.Show("Invalid Inventory ID.");
-                ClearAllFields();
-                return;
-            }
-
-            int qtyToDeduct = int.Parse(txtUnit.Text.Trim());
             string selectedCategory = cmbCategory.SelectedItem.ToString();
+            string productName = txtProductName.Text.Trim();
+            int qty = int.Parse(txtUnit.Text.Trim()); // Note: Hindi mo ito ginamit sa INSERT, idagdag kung kailangan
+            decimal price = decimal.Parse(txtPrice.Text.Trim());
 
             using (SqlConnection conn = new SqlConnection(connString))
             {
@@ -89,107 +54,66 @@ namespace WingBiteFinalProject
                 SqlTransaction transaction = conn.BeginTransaction();
                 try
                 {
-                    // Check kung may product match sa Inventory na HINDI naka-archive
-                    string checkQuery = @"SELECT currentstock, category 
-                                         FROM inventoryTBL 
-                                         WHERE inventoryID = @ID 
-                                         AND (isArchied = 0 OR isArchied IS NULL)";
+                    string insertProduct = "INSERT INTO productsTBL (productName, category, price, isArchive) VALUES (@Name, @Cat, @Price, 0); SELECT SCOPE_IDENTITY();";
 
-                    SqlCommand cmdCheck = new SqlCommand(checkQuery, conn, transaction);
-                    cmdCheck.Parameters.AddWithValue("@ID", inventoryID);
+                    SqlCommand cmd1 = new SqlCommand(insertProduct, conn, transaction);
+                    cmd1.Parameters.AddWithValue("@Name", productName);
+                    cmd1.Parameters.AddWithValue("@Cat", selectedCategory);
+                    cmd1.Parameters.AddWithValue("@Price", price);
 
-                    using (SqlDataReader reader = cmdCheck.ExecuteReader())
-                    {
-                        if (!reader.Read())
-                        {
-                            MessageBox.Show("Inventory ID does not exist or the product is currently archived.");
-                            reader.Close();
-                            transaction.Rollback();
-                            ClearAllFields();
-                            return;
-                        }
+                    int newProductID = Convert.ToInt32(cmd1.ExecuteScalar());
 
-                        int currentStock = Convert.ToInt32(reader["currentstock"]);
-                        string invCategory = reader["category"].ToString();
-                        reader.Close();
+                    // 2. Insert sa Child (InventoryTBL)
+                    string insertInventory = "INSERT INTO inventoryTBL (productID, category, currentstock, dateReceived) VALUES (@PID, @Cat, @Qty, GETDATE())";
+                    SqlCommand cmd2 = new SqlCommand(insertInventory, conn, transaction);
+                    cmd2.Parameters.AddWithValue("@PID", newProductID);
+                    cmd2.Parameters.AddWithValue("@Cat", selectedCategory);
+                    cmd2.Parameters.AddWithValue("@Qty", qty); // Isinama na natin ang initial quantity
+                    cmd2.ExecuteNonQuery();
 
-                        // =========================================================================
-                        // CRITICAL FIX FOR CATEGORY MISMATCH
-                        // Tinatanggal ang unnecessary spaces at ginagawang Case-Insensitive ang string logic
-                        // =========================================================================
-                        if (!invCategory.Trim().Equals(selectedCategory.Trim(), StringComparison.OrdinalIgnoreCase))
-                        {
-                            MessageBox.Show($"Category mismatch.\n\nDatabase says: '{invCategory.Trim()}'\nYou selected: '{selectedCategory.Trim()}'",
-                                            "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                            transaction.Rollback();
-                            ClearAllFields();
-                            return;
-                        }
-
-                        if (currentStock < qtyToDeduct)
-                        {
-                            MessageBox.Show("Insufficient stock.");
-                            transaction.Rollback();
-                            ClearAllFields();
-                            return;
-                        }
-                    }
-
-                    // Check para sa duplicate records sa productsTBL
-                    string checkDup = "SELECT COUNT(1) FROM productsTBL WHERE InventoryID = @ID";
-                    SqlCommand cmdDup = new SqlCommand(checkDup, conn, transaction);
-                    cmdDup.Parameters.AddWithValue("@ID", inventoryID);
-
-                    if (Convert.ToInt32(cmdDup.ExecuteScalar()) > 0)
-                    {
-                        MessageBox.Show("Inventory ID already exists in the product list.");
-                        transaction.Rollback();
-                        ClearAllFields();
-                        return;
-                    }
-
-                    // Check kung umiiral na ang Product Name sa system (Case-Insensitive gamit ang LOWER)
-                    string checkNameQuery = "SELECT COUNT(1) FROM productsTBL WHERE LOWER(ProductName) = @Name";
-                    SqlCommand cmdCheckName = new SqlCommand(checkNameQuery, conn, transaction);
-                    cmdCheckName.Parameters.AddWithValue("@Name", txtProductName.Text.Trim().ToLower());
-
-                    if (Convert.ToInt32(cmdCheckName.ExecuteScalar()) > 0)
-                    {
-                        MessageBox.Show("Product name already exists.");
-                        transaction.Rollback();
-                        ClearAllFields();
-                        return;
-                    }
-
-                    // I-update ang raw stock counts sa inventoryTBL at baguhin ang timestamp
-                    string updateInv = "UPDATE inventoryTBL SET currentstock = currentstock - @Qty, lastupdated = GETDATE() WHERE inventoryID = @ID";
-                    SqlCommand cmdUpd = new SqlCommand(updateInv, conn, transaction);
-                    cmdUpd.Parameters.AddWithValue("@Qty", qtyToDeduct);
-                    cmdUpd.Parameters.AddWithValue("@ID", inventoryID);
-                    cmdUpd.ExecuteNonQuery();
-
-                    // I-insert ang bagong deployment record papuntang productsTBL
-                    string insertQuery = "INSERT INTO productsTBL (InventoryID, ProductName, category, currentstock, price) VALUES (@ID, @Name, @Cat, @Qty, @Price)";
-                    SqlCommand cmdInsert = new SqlCommand(insertQuery, conn, transaction);
-                    cmdInsert.Parameters.AddWithValue("@ID", inventoryID);
-                    cmdInsert.Parameters.AddWithValue("@Name", txtProductName.Text.Trim());
-                    cmdInsert.Parameters.AddWithValue("@Cat", selectedCategory);
-                    cmdInsert.Parameters.AddWithValue("@Qty", qtyToDeduct);
-                    cmdInsert.Parameters.AddWithValue("@Price", decimal.Parse(txtPrice.Text.Trim()));
-                    cmdInsert.ExecuteNonQuery();
-
-                    // I-commit ang transaksyon kapag walang sumabog na constraints
                     transaction.Commit();
-                    MessageBox.Show("Product added successfully.");
-                    ClearAllFields();
-
-                    if (_mainForm != null) _mainForm.LoadAllProducts();
+                    MessageBox.Show("Product and Inventory added successfully!");
                 }
                 catch (Exception ex)
                 {
                     transaction.Rollback();
                     MessageBox.Show("Error: " + ex.Message);
-                    ClearAllFields();
+                }
+            }
+        }
+        private void LoadCategories()
+        {
+            cmbCategory.Items.Clear(); // o cmbFilterCategory.Items.Clear()
+
+            // 1. I-load ang mga Permanent Categories mula sa Manager
+            foreach (string cat in CategoryManager.CustomCategories)
+            {
+                if (!cmbCategory.Items.Contains(cat))
+                    cmbCategory.Items.Add(cat);
+            }
+
+            // 2. I-load ang mga categories na nasa database (para sa mga extra categories)
+            using (SqlConnection conn = new SqlConnection(connString))
+            {
+                string query = "SELECT DISTINCT category FROM ProductsTBL WHERE category IS NOT NULL AND category <> ''";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                try
+                {
+                    conn.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string dbCat = reader["category"].ToString();
+                            if (!cmbCategory.Items.Contains(dbCat))
+                                cmbCategory.Items.Add(dbCat);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Error loading categories: " + ex.Message);
+
                 }
             }
         }
@@ -200,7 +124,6 @@ namespace WingBiteFinalProject
 
         public void ClearAllFields()
         {
-            txtInventoryID.Clear();
             txtProductName.Clear();
             txtPrice.Clear();
 
@@ -208,7 +131,6 @@ namespace WingBiteFinalProject
             cmbCategory.SelectedIndex = -1;
 
             txtUnit.Clear();
-            txtInventoryID.Focus();
         }
 
         private void Add_Product_KeyDown(object sender, KeyEventArgs e)
